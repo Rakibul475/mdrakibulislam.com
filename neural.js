@@ -18,7 +18,7 @@ function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className
 function controls(box,names,update){const row=el('div','demo-controls');names.forEach((n,i)=>{const b=el('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(i===0));
   b.onclick=()=>{row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update(i);};row.append(b);});box.append(row);}
 function buildDemo(pr){
-  const d=el('div','demo');d.append(el('span','tag',pr.demo==='forecast'?'Try it · real results from the holdout test':pr.url?'Try it · sample data from the app':'Try it · sample data, not a live Slate connection'));
+  const d=el('div','demo');d.append(el('span','tag',pr.demo==='forecast'?'Try it · real results from the holdout test':pr.demo==='vision'?'Try it · real output from the detector':pr.url?'Try it · sample data from the app':'Try it · sample data, not a live Slate connection'));
   const out=el('div','demo-out');out.setAttribute('aria-live','polite');
   const table=(rows,i)=>{const v=rows.filter(r=>i===0||r[2]==='Missing');
     out.innerHTML=`<table><thead><tr><th scope="col">Applicant</th><th scope="col">Document</th><th scope="col">Status</th></tr></thead><tbody>${v.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="${r[2]==='Missing'?'miss':''}">${r[2]}</td></tr>`).join('')}</tbody></table><p style="margin-top:10px">${v.length} sample records shown</p>`;};
@@ -55,6 +55,10 @@ function buildDemo(pr){
     const show=i=>{const v=res[names[i]],pct=x=>{const p=Math.round((x-1)*1000)/10;return p===0?'same as naive':p>0?`${p}% worse`:`${-p}% better`;};
       out.innerHTML=`<table><thead><tr><th scope="col">Model</th><th scope="col">Error vs naive</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Naive (tomorrow = today)</td><td>1.000</td><td>baseline</td></tr>${v.map((x,j)=>`<tr><td>${models[j]}</td><td>${x.toFixed(3)}</td><td class="${x>1.005?'miss':''}">${pct(x)}</td></tr>`).join('')}</tbody></table><p style="margin-top:10px">Error is RMSE divided by the naive forecast's RMSE. Below 1.000 means the model beat naive.</p>`;};
     d.append(el('p',null,'Pick a stock to see how each model did against the naive forecast.'));controls(d,names,show);d.append(out);show(0);
+  }else if(pr.demo==='vision'){
+    const shots=[['overview','Every object is boxed and coloured by group: red for people, orange for animals, blue for vehicles.'],['movement_prediction','Dotted arrows show where each person will be in 2 seconds. A warning appears before anyone steps into the yellow driving path.'],['night_mode','The same darkened photo with night mode off (left) and on (right). Enhancing the frame finds objects the plain model misses.']];
+    const show=i=>{out.innerHTML=`<img src="projects/road-vision-detector/${shots[i][0]}.jpg" alt="${shots[i][1]}" loading="lazy" style="width:100%;height:auto;border-radius:6px"><p style="margin-top:10px">${shots[i][1]}</p>`;};
+    d.append(el('p',null,'Switch views to see real output from the sample photos and street video.'));controls(d,['Groups','Movement forecast','Night mode'],show);d.append(out);show(0);
   }else{
     stepper([['Population','Define the population','Specify the applicant type and term before choosing any fields.'],['Fields','Select fields','Include a unique applicant ID, the document name and the checklist status.'],['Validation','Validate results','Compare a small sample with source records, and investigate blanks and duplicate rows.'],['Documentation','Document the workflow','Record assumptions, field definitions, validation steps and known limitations.']]);
   }
