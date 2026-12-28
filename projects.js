@@ -2,7 +2,7 @@
 // To add a project, append an object with the same fields:
 //   id (url-safe slug), k (kind label), t (title), c (one-line summary), p (3-step signal path),
 //   ch (the challenge), did (4 steps), imp (why it mattered), tools, demo, url (optional repo link).
-// demo picks an interactive sample in neural.js: table, table2, message, journey, qa, fire, steps, campus, forecast, vision.
+// demo picks an interactive sample in neural.js: table, table2, message, journey, qa, fire, steps, campus, forecast, sales, vision.
 // Projects without a matching demo fall back to the "steps" walkthrough.
 const PROJECTS=[
  {id:"transfer-checklist",k:"Slate CRM · Query architecture",t:"Transfer Checklist Intelligence",c:"Built and debugged a transfer-applicant query that surfaces checklist items, prompt values, unique IDs, statuses and descriptions for faster staff review.",p:["Applicant","Query","Staff review"],
@@ -54,5 +54,10 @@ const PROJECTS=[
   ch:"Stock prediction models often look accurate on a chart, but that can be because they just copy yesterday's price. I wanted to see if a model actually adds anything.",
   did:["Collected daily adjusted prices for AAPL, MSFT, IBM, SBUX and the S&P 500 from 2007 to 2016.","Built features a trader would know at the close: recent returns, volatility, distance from the 50-day average and the market's move.","Trained Ridge regression and gradient boosting, and compared them with a naive forecast (tomorrow = today) and a drift forecast.","Held out the final 250 trading days and scored every model one day ahead on data it had never seen."],
   imp:"None of the models beat the naive forecast, and gradient boosting was slightly worse on all five series. That is the honest answer for daily prices, and knowing when a model adds nothing matters as much as building it.",
-  tools:["Python","pandas","scikit-learn","Gradient boosting","matplotlib"],demo:"forecast",url:"https://github.com/Rakibul475/mdrakibulislam.com/tree/main/projects/stock-forecaster"}
+  tools:["Python","pandas","scikit-learn","Gradient boosting","matplotlib"],demo:"forecast",url:"https://github.com/Rakibul475/Stock-forecaster"},
+ {id:"sales-forecaster",k:"Python · Machine learning",t:"Sales Forecaster",c:"Forecasts daily store sales 90 days ahead and checks whether a machine-learning model beats simple baselines on a held-out period.",p:["Sales history","Model","90-day forecast"],
+  ch:"A sales forecast is only useful if it beats the obvious guesses, like repeating last week or copying the same day last year. I wanted to test that honestly on a period the model never saw.",
+  did:["Generated 4 years (2022 to 2025) of synthetic daily sales with an upward trend, weekly and yearly seasonality, random promotions and a pre-Christmas spike.","Built features from the calendar, promotions, a pre-Christmas flag, sales lags from 1 to 364 days and 7 and 28-day rolling averages.","Trained scikit-learn gradient boosting to predict sales relative to the trailing 28-day average, since tree models can't extend a rising trend on their own.","Forecast the last 90 days recursively, feeding each predicted day back in so the test never sees real values it wouldn't have in practice."],
+  imp:"Gradient boosting cut average error (MAE) by about 14% versus the best baseline on the 90-day holdout, with most of the gain in the December holiday stretch the baselines miss. The script also runs on any CSV of real daily sales.",
+  tools:["Python","pandas","NumPy","scikit-learn","Gradient boosting","matplotlib"],demo:"sales",url:"https://github.com/Rakibul475/sales-forecaster"}
 ];
