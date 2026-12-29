@@ -1,5 +1,5 @@
 // Keep the projects heading in step with the number of projects in projects.js.
-(()=>{const w=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'][PROJECTS.length]||String(PROJECTS.length);
+(()=>{const w=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen'][PROJECTS.length]||String(PROJECTS.length);
   document.getElementById('workTitle').innerHTML=`${w} projects, ${w.toLowerCase()} <em>clusters</em>.`;})();
 const cardsEl=document.getElementById('cards');
 PROJECTS.forEach((pr,i)=>{
@@ -18,7 +18,7 @@ function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className
 function controls(box,names,update){const row=el('div','demo-controls');names.forEach((n,i)=>{const b=el('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(i===0));
   b.onclick=()=>{row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update(i);};row.append(b);});box.append(row);}
 function buildDemo(pr){
-  const d=el('div','demo');d.append(el('span','tag',pr.demo==='forecast'?'Try it · real results from the holdout test':pr.demo==='vision'?'Try it · real output from the detector':pr.url?'Try it · sample data from the app':'Try it · sample data, not a live Slate connection'));
+  const d=el('div','demo');d.append(el('span','tag',pr.demo==='forecast'||pr.demo==='results'?'Try it · real results from the holdout test':pr.demo==='vision'?'Try it · real output from the detector':pr.url?'Try it · sample data from the app':'Try it · sample data, not a live Slate connection'));
   const out=el('div','demo-out');out.setAttribute('aria-live','polite');
   const table=(rows,i)=>{const v=rows.filter(r=>i===0||r[2]==='Missing');
     out.innerHTML=`<table><thead><tr><th scope="col">Applicant</th><th scope="col">Document</th><th scope="col">Status</th></tr></thead><tbody>${v.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="${r[2]==='Missing'?'miss':''}">${r[2]}</td></tr>`).join('')}</tbody></table><p style="margin-top:10px">${v.length} sample records shown</p>`;};
@@ -59,6 +59,13 @@ function buildDemo(pr){
     const shots=[['overview','Every object is boxed and coloured by group: red for people, orange for animals, blue for vehicles.'],['movement_prediction','Dotted arrows show where each person will be in 2 seconds. A warning appears before anyone steps into the yellow driving path.'],['night_mode','The same darkened photo with night mode off (left) and on (right). Enhancing the frame finds objects the plain model misses.']];
     const show=i=>{out.innerHTML=`<img src="projects/road-vision-detector/${shots[i][0]}.jpg" alt="${shots[i][1]}" loading="lazy" style="width:100%;height:auto;border-radius:6px"><p style="margin-top:10px">${shots[i][1]}</p>`;};
     d.append(el('p',null,'Switch views to see real output from the sample photos and street video.'));controls(d,['Groups','Movement forecast','Night mode'],show);d.append(out);show(0);
+  }else if(pr.demo==='results'){
+    const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    const [head,...body]=pr.rows,last=body.length-1;
+    const table=`<table><thead><tr>${head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${body.map((r,j)=>`<tr>${r.map(c=>j===last?`<td><strong>${esc(c)}</strong></td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table><p style="margin-top:10px">${esc(pr.note||'')}</p>`;
+    const chart=`<img src="projects/${pr.id}/${pr.img}" alt="Result chart for ${esc(pr.t)}" loading="lazy" style="width:100%;height:auto;border-radius:6px">`;
+    const show=i=>{out.innerHTML=i===0?table:chart;};
+    d.append(el('p',null,'Switch between the scores against the baselines and the result chart.'));controls(d,['Scores','Chart'],show);d.append(out);show(0);
   }else{
     stepper([['Population','Define the population','Specify the applicant type and term before choosing any fields.'],['Fields','Select fields','Include a unique applicant ID, the document name and the checklist status.'],['Validation','Validate results','Compare a small sample with source records, and investigate blanks and duplicate rows.'],['Documentation','Document the workflow','Record assumptions, field definitions, validation steps and known limitations.']]);
   }
